@@ -1,0 +1,181 @@
+
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+using namespace std;
+
+class Book {
+public:
+    int id;
+    string title, author;
+    int quantity, available;
+
+    void display() {
+        cout << "\nBook ID: " << id;
+        cout << "\nTitle: " << title;
+        cout << "\nAuthor: " << author;
+        cout << "\nTotal Copies: " << quantity;
+        cout << "\nAvailable: " << available << "\n";
+    }
+};
+
+vector<Book> books;
+
+void saveBooks() {
+    ofstream file("books.txt");
+
+    for (auto &b : books) {
+        file << b.id << "\n"
+             << b.title << "\n"
+             << b.author << "\n"
+             << b.quantity << "\n"
+             << b.available << "\n";
+    }
+
+    file.close();
+}
+
+void loadBooks() {
+    ifstream file("books.txt");
+    Book b;
+
+    while (file >> b.id) {
+        file.ignore();
+        getline(file, b.title);
+        getline(file, b.author);
+        file >> b.quantity;
+        file >> b.available;
+        books.push_back(b);
+    }
+
+    file.close();
+}
+
+void addBook() {
+    Book b;
+
+    cout << "Enter Book ID: ";
+    cin >> b.id;
+    cin.ignore();
+
+    cout << "Enter Book Title: ";
+    getline(cin, b.title);
+
+    cout << "Enter Author Name: ";
+    getline(cin, b.author);
+
+    cout << "Enter Quantity: ";
+    cin >> b.quantity;
+
+    b.available = b.quantity;
+
+    books.push_back(b);
+    saveBooks();
+
+    cout << "\nBook Added Successfully!\n";
+}
+
+void displayBooks() {
+    if (books.empty()) {
+        cout << "\nNo Books Available!\n";
+        return;
+    }
+
+    for (auto &b : books)
+        b.display();
+}
+
+void searchBook() {
+    string name;
+    bool found = false;
+
+    cin.ignore();
+    cout << "Enter Book Title or Author: ";
+    getline(cin, name);
+
+    for (auto &b : books) {
+        if (b.title.find(name) != string::npos ||
+            b.author.find(name) != string::npos) {
+            b.display();
+            found = true;
+        }
+    }
+
+    if (!found)
+        cout << "\nBook Not Found!\n";
+}
+
+void issueBook() {
+    int id;
+    cout << "Enter Book ID to Issue: ";
+    cin >> id;
+
+    for (auto &b : books) {
+        if (b.id == id) {
+            if (b.available > 0) {
+                b.available--;
+                saveBooks();
+                cout << "\nBook Issued Successfully!\n";
+            } else {
+                cout << "\nBook Not Available!\n";
+            }
+            return;
+        }
+    }
+
+    cout << "\nBook ID Not Found!\n";
+}
+
+void returnBook() {
+    int id;
+    cout << "Enter Book ID to Return: ";
+    cin >> id;
+
+    for (auto &b : books) {
+        if (b.id == id) {
+            if (b.available < b.quantity) {
+                b.available++;
+                saveBooks();
+                cout << "\nBook Returned Successfully!\n";
+            } else {
+                cout << "\nNo Issued Copy Found!\n";
+            }
+            return;
+        }
+    }
+
+    cout << "\nBook ID Not Found!\n";
+}
+
+int main() {
+    loadBooks();
+
+    int choice;
+
+    do {
+        cout << "\n===== LIBRARY MANAGEMENT SYSTEM =====\n";
+        cout << "1. Add Book\n";
+        cout << "2. Display Books\n";
+        cout << "3. Search Book\n";
+        cout << "4. Issue Book\n";
+        cout << "5. Return Book\n";
+        cout << "6. Exit\n";
+
+        cout << "Enter Your Choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: addBook(); break;
+            case 2: displayBooks(); break;
+            case 3: searchBook(); break;
+            case 4: issueBook(); break;
+            case 5: returnBook(); break;
+            case 6: cout << "Thank You!\n"; break;
+            default: cout << "Invalid Choice!\n";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
